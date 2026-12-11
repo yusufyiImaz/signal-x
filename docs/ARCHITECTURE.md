@@ -35,4 +35,4 @@ Signal-X, Rust ile yazilmis modüler bir ag guvenlik denetim aracidir.
 ## API Akisi
 Client -> POST /api/scan -> web.rs -> scanner.rs -> report.rs -> JSON yanit
 Client -> POST /api/network -> web.rs -> discovery.rs -> JSON yanit
-Client -> POST /api/multiscan -> web.rs -> scanner.rs (paralel) -> JSON yanit
+Client -> POST /api/multiscan -> web.rs -> scanner.rs (hedefler sirayla) -> JSON yanit

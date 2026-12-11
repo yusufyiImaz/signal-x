@@ -157,6 +157,11 @@ cargo test -p pentester
 | `test_security_score_f` | Çok fazla port F notu almalı |
 | `test_security_score_riskli_port` | Riskli portlar puanı düşürmeli |
 | `test_generate_markdown` | Rapor doğru bilgi içermeli |
+| `test_security_score_kapali_portlari_saymaz` | Kapalı portlar puanı düşürmemeli |
+| `test_security_score_readme_ornegi` | README örneği B notu almalı |
+| `test_ping_args_isletim_sistemine_uygun` | Ping parametreleri işletim sistemine uymalı |
+| `test_http_banner_server_basligi` | HTTP Server başlığından versiyon tespiti |
+| `test_http_banner_server_basligi_yoksa` | Server başlığı olmayan HTTP yanıtı |
 
 ---
 
@@ -177,7 +182,7 @@ Başlangıç: **100 puan**
 | Kural | Puan |
 | --- | --- |
 | Her açık port | -5 |
-| Riskli port (21, 23, 445, 3389, 6379) | -15 |
+| Riskli port (21, 23, 445, 3389, 6379) | ek olarak -15 |
 
 | Not | Aralık | Anlam |
 | --- | --- | --- |
@@ -203,22 +208,28 @@ Başlangıç: **100 puan**
 
 ## 🎬 Demo
 
-> Demo videosu yakında eklenecek. / Demo video coming soon.
+🎥 **[Demo videosunu izle / Watch the demo](demo/demo.mp4)**
 
-Bu arada CLI çıktısı için örnek bir tarama:
+Örnek CLI raporu:
 
-```bash
+```text
 $ cargo run -- pentest port-scan 192.168.1.1 --range 20-25 --format md
 
-| Port | Status | Service | Banner |
-|------|--------|---------|--------|
-| 21   | open   | ftp     | 220 vsFTPd 3.0.3 |
-| 22   | open   | ssh     | SSH-2.0-OpenSSH_8.4p1 |
-| 23   | closed | -       | - |
-| 25   | filtered | -     | - |
+# Signal-X Guvenlik Raporu
 
-Security Score: 70/100 — Grade: C
+**Hedef:** 192.168.1.1
+**Isletim Sistemi:** Linux / macOS
+**Guvenlik Puani:** B
+
+## Acik Portlar
+
+| Port | Servis | Versiyon | Durum | Banner |
+|------|--------|----------|-------|--------|
+| 21 | FTP | vsFTPd 3.0.3 | open | 220 vsFTPd 3.0.3 |
+| 22 | SSH | OpenSSH 8.4p1 | open | SSH-2.0-OpenSSH_8.4p1 |
 ```
+
+Puan hesabı: 100 − 5 (port 21) − 5 (port 22) − 15 (21 riskli port) = **75 → B**
 
 ---
 

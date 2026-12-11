@@ -1,15 +1,16 @@
-﻿# Kurulum
+# Kurulum
 
 ## Gereksinimler
 
-- Rust 1.70+
-- Cargo
+- Guncel kararli Rust surumu ve Cargo (<https://rustup.rs>)
 - Windows / Linux / macOS
+- Linux'ta `ping` komutu (`iputils-ping` paketi)
 
 ## Windows
 
-`ash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+Once <https://rustup.rs> adresinden Rust'i kur, sonra:
+
+```powershell
 git clone https://github.com/yusufiyilmaz/signal-x.git
 cd signal-x
 cargo run
@@ -17,19 +18,17 @@ cargo run
 
 ## Linux / Kali
 
-`ash
+```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-source C:\Users\yusuf/.cargo/env
+source "$HOME/.cargo/env"
 git clone https://github.com/yusufiyilmaz/signal-x.git
 cd signal-x
-sudo cargo run
+cargo run
 ```
 
 ## Dogrulama
 
-`ash
-cargo test -p pentester
+```bash
+cargo test
 cargo clippy
-```"
-
-Set-Content docs\FAQ.md -Encoding UTF8 -Value 
+```
