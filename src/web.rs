@@ -47,6 +47,24 @@ pub struct ScanResponse {
     pub report_md: String,
 }
 
+/// Coklu hedef tarama istegi icin JSON yapisi.
+#[derive(Deserialize)]
+pub struct MultiScanRequest {
+    /// Hedef IP adresleri
+    pub targets: Vec<String>,
+    pub start_port: u16,
+    pub end_port: u16,
+    #[serde(default = "default_timeout")]
+    pub timeout_ms: u64,
+}
+
+/// Coklu hedef tarama yaniti icin JSON yapisi.
+#[derive(Serialize)]
+pub struct MultiScanResponse {
+    pub success: bool,
+    pub results: Vec<ScanResponse>,
+}
+
 /// Ag tarama istegi icin JSON yapisi.
 #[derive(Deserialize)]
 pub struct NetworkScanRequest {
@@ -62,33 +80,57 @@ pub struct NetworkScanResponse {
     pub devices: Vec<discovery::Device>,
 }
 
-/// POST /api/scan endpoint handler.
-async fn handle_scan(Json(body): Json<ScanRequest>) -> Json<ScanResponse> {
-    let ip: IpAddr = match body.target.parse() {
+/// Tek bir hedefi tarar ve yanit yapisini olusturur.
+async fn scan_target(
+    target: String,
+    start_port: u16,
+    end_port: u16,
+    timeout_ms: u64,
+) -> ScanResponse {
+    let ip: IpAddr = match target.parse() {
         Ok(ip) => ip,
         Err(_) => {
-            return Json(ScanResponse {
+            return ScanResponse {
                 success: false,
-                target: body.target,
+                target,
                 open_ports: vec![],
                 os_guess: String::new(),
                 security_score: String::new(),
                 report_md: "Gecersiz IP adresi".to_string(),
-            });
+            };
         }
     };
-    let open_ports = scanner::scan_range(ip, body.start_port, body.end_port, body.timeout_ms).await;
+    let open_ports = scanner::scan_range(ip, start_port, end_port, timeout_ms).await;
     let os_guess = os_detect::guess_os(ip).await;
     let security_score = report::security_score(&open_ports);
-    let report_md =
-        report::generate_markdown(&body.target, &open_ports, &os_guess, &security_score);
-    Json(ScanResponse {
+    let report_md = report::generate_markdown(&target, &open_ports, &os_guess, &security_score);
+    ScanResponse {
         success: true,
-        target: body.target,
+        target,
         open_ports,
         os_guess,
         security_score,
         report_md,
+    }
+}
+
+/// POST /api/scan endpoint handler.
+async fn handle_scan(Json(body): Json<ScanRequest>) -> Json<ScanResponse> {
+    let target = body.target;
+    let response = scan_target(target, body.start_port, body.end_port, body.timeout_ms).await;
+    Json(response)
+}
+
+/// POST /api/multiscan endpoint handler. Hedefleri sirayla tarar.
+async fn handle_multiscan(Json(body): Json<MultiScanRequest>) -> Json<MultiScanResponse> {
+    let mut results = vec![];
+    for target in body.targets {
+        let result = scan_target(target, body.start_port, body.end_port, body.timeout_ms).await;
+        results.push(result);
+    }
+    Json(MultiScanResponse {
+        success: true,
+        results,
     })
 }
 
@@ -111,6 +153,7 @@ pub async fn start() {
     println!("{}", "Signal-X v1.0.0 Baslatiliyor...".bright_cyan());
     let app = Router::new()
         .route("/api/scan", post(handle_scan))
+        .route("/api/multiscan", post(handle_multiscan))
         .route("/api/network", post(handle_network_scan))
         .route("/api/health", get(handle_health))
         .fallback_service(ServeDir::new("static"));
