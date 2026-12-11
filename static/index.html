@@ -786,18 +786,21 @@ function sortTable(key){
     renderPortTable(sorted);
 }
 
+// Sunucudan gelen metni HTML'e basmadan once kacislar (XSS korumasi)
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 function renderPortTable(ports){
     const tbody=document.getElementById('portTable');tbody.innerHTML='';
     if(ports.length===0){
         tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:40px;letter-spacing:2px">${t('noPort')}</td></tr>`;return;
     }
     ports.forEach(p=>{
-        tbody.innerHTML+=`<tr class="clickable-row" onclick="openPortModal(${p.port},'${p.service||''}')">
+        tbody.innerHTML+=`<tr class="clickable-row" onclick="openPortModal(${p.port},'${esc(p.service)}')">
             <td><strong style="color:var(--neon);font-size:15px">${p.port}</strong></td>
-            <td>${p.service||'—'}</td>
+            <td>${esc(p.service||'—')}</td>
             <td>${getRiskBadge(p.port)}</td>
            <td><span class="badge badge-open">${t('badgeOpen')}</span></td>
-            <td style="color:var(--dim);font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.banner||'—'}</td>
+            <td style="color:var(--dim);font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.banner||'—')}</td>
         </tr>`;
     });
 }
@@ -966,14 +969,14 @@ function downloadHTMLReport(){
         const rt=isRisk?'YUKSEK RISK':isMed?'ORTA RISK':'DUSUK RISK';
         const info=PORT_INFO[p.port];
         const rec=info&&info.rec?`<div style="margin-top:8px;font-size:11px;color:#666;">${info.rec.map(r=>`<div>▸ ${r}</div>`).join('')}</div>`:'';
-        return `<tr><td style="padding:10px;border-bottom:1px solid #222;font-weight:bold;color:#bf5fff;">${p.port}</td><td style="padding:10px;border-bottom:1px solid #222;">${p.service||'—'}</td><td style="padding:10px;border-bottom:1px solid #222;color:${rc};">${rt}</td><td style="padding:10px;border-bottom:1px solid #222;color:#00f0ff;">ACIK</td><td style="padding:10px;border-bottom:1px solid #222;font-size:11px;color:#666;">${info?info.desc.substring(0,80)+'...':'-'}${rec}</td></tr>`;
+        return `<tr><td style="padding:10px;border-bottom:1px solid #222;font-weight:bold;color:#bf5fff;">${p.port}</td><td style="padding:10px;border-bottom:1px solid #222;">${esc(p.service||'—')}</td><td style="padding:10px;border-bottom:1px solid #222;color:${rc};">${rt}</td><td style="padding:10px;border-bottom:1px solid #222;color:#00f0ff;">ACIK</td><td style="padding:10px;border-bottom:1px solid #222;font-size:11px;color:#666;">${info?info.desc.substring(0,80)+'...':'-'}${rec}</td></tr>`;
     }).join('');
-    const html=`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Signal-X Rapor - ${d.target}</title><style>body{background:#07050f;color:#d0c0f0;font-family:'Courier New',monospace;margin:0;padding:24px;}h1{color:#bf5fff;letter-spacing:4px;margin-bottom:4px;}h2{color:#bf5fff;letter-spacing:2px;font-size:13px;margin:24px 0 12px;}table{width:100%;border-collapse:collapse;}.meta{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}.meta-item{background:#0e0a1a;border:1px solid #2a1550;border-radius:8px;padding:12px 18px;}.meta-label{color:#4a3570;font-size:9px;letter-spacing:2px;margin-bottom:4px;}.meta-value{color:#bf5fff;font-size:18px;font-weight:bold;}th{background:#160d28;color:#bf5fff;padding:10px;text-align:left;font-size:10px;letter-spacing:2px;}tr:hover td{background:rgba(191,95,255,0.03);}.score{display:inline-block;padding:8px 20px;border-radius:8px;font-weight:bold;font-size:28px;border:2px solid ${sc};color:${sc};background:rgba(0,0,0,0.3);}.footer{margin-top:40px;color:#4a3570;font-size:10px;border-top:1px solid #2a1550;padding-top:16px;}</style></head><body>
+    const html=`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Signal-X Rapor - ${esc(d.target)}</title><style>body{background:#07050f;color:#d0c0f0;font-family:'Courier New',monospace;margin:0;padding:24px;}h1{color:#bf5fff;letter-spacing:4px;margin-bottom:4px;}h2{color:#bf5fff;letter-spacing:2px;font-size:13px;margin:24px 0 12px;}table{width:100%;border-collapse:collapse;}.meta{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0;}.meta-item{background:#0e0a1a;border:1px solid #2a1550;border-radius:8px;padding:12px 18px;}.meta-label{color:#4a3570;font-size:9px;letter-spacing:2px;margin-bottom:4px;}.meta-value{color:#bf5fff;font-size:18px;font-weight:bold;}th{background:#160d28;color:#bf5fff;padding:10px;text-align:left;font-size:10px;letter-spacing:2px;}tr:hover td{background:rgba(191,95,255,0.03);}.score{display:inline-block;padding:8px 20px;border-radius:8px;font-weight:bold;font-size:28px;border:2px solid ${sc};color:${sc};background:rgba(0,0,0,0.3);}.footer{margin-top:40px;color:#4a3570;font-size:10px;border-top:1px solid #2a1550;padding-top:16px;}</style></head><body>
     <h1>⚡ SIGNAL-X GUVENLIK RAPORU</h1>
     <div style="color:#4a3570;font-size:10px;letter-spacing:2px;">${new Date().toLocaleString()}</div>
     <div class="meta">
-        <div class="meta-item"><div class="meta-label">HEDEF</div><div class="meta-value">${d.target}</div></div>
-        <div class="meta-item"><div class="meta-label">ISLETIM SISTEMI</div><div class="meta-value" style="font-size:14px;">${d.os_guess}</div></div>
+        <div class="meta-item"><div class="meta-label">HEDEF</div><div class="meta-value">${esc(d.target)}</div></div>
+        <div class="meta-item"><div class="meta-label">ISLETIM SISTEMI</div><div class="meta-value" style="font-size:14px;">${esc(d.os_guess)}</div></div>
         <div class="meta-item"><div class="meta-label">GUVENLIK NOTU</div><div class="meta-value"><span class="score">${d.security_score}</span></div></div>
         <div class="meta-item"><div class="meta-label">ACIK PORT</div><div class="meta-value" style="color:#00f0ff;">${d.open_ports.length}</div></div>
         <div class="meta-item"><div class="meta-label">YUKSEK RISK</div><div class="meta-value" style="color:#ff3060;">${riskCount}</div></div>
@@ -1000,7 +1003,7 @@ function renderHistory(){
     list.innerHTML='';
     scanHistory.forEach(h=>{
         const item=document.createElement('div');item.className='history-item';
-        item.innerHTML=`<div class="history-left"><div class="history-target">${h.target}</div><div class="history-meta">${h.date} | Port: ${h.startPort}-${h.endPort} | ${h.elapsed}s</div></div><div class="history-right"><span class="badge badge-open">${h.openCount} PORT</span><span class="score-badge score-${h.score}" style="width:32px;height:32px;font-size:14px">${h.score}</span></div>`;
+        item.innerHTML=`<div class="history-left"><div class="history-target">${esc(h.target)}</div><div class="history-meta">${h.date} | Port: ${h.startPort}-${h.endPort} | ${h.elapsed}s</div></div><div class="history-right"><span class="badge badge-open">${h.openCount} PORT</span><span class="score-badge score-${h.score}" style="width:32px;height:32px;font-size:14px">${h.score}</span></div>`;
         item.onclick=()=>{
             lastScanData=h.data;scanStartTime=Date.now()-parseFloat(h.elapsed)*1000;
             document.getElementById('welcomeScreen').style.display='none';
@@ -1064,7 +1067,7 @@ function showScanResults(data,startPort,endPort){
     const totalPorts=endPort-startPort+1;
     const riskPct=Math.min(100,Math.round(riskCount*15+data.open_ports.length*5));
     document.getElementById('scanResults').style.display='block';
-   document.getElementById('scanMeta').innerHTML=`<div class="scan-meta-item">${t('metaTarget')}: <span>${data.target}</span></div><div class="scan-meta-item">${t('metaTime')}: <span>${elapsed}s</span></div><div class="scan-meta-item">${t('metaScanned')}: <span>${totalPorts} ${t('metaPorts')}</span></div>`;
+   document.getElementById('scanMeta').innerHTML=`<div class="scan-meta-item">${t('metaTarget')}: <span>${esc(data.target)}</span></div><div class="scan-meta-item">${t('metaTime')}: <span>${elapsed}s</span></div><div class="scan-meta-item">${t('metaScanned')}: <span>${totalPorts} ${t('metaPorts')}</span></div>`;
     document.getElementById('statOS').textContent=data.os_guess;
     document.getElementById('statOpen').textContent=data.open_ports.length;
     document.getElementById('statRisk').textContent=riskCount;
@@ -1135,9 +1138,9 @@ async function startMultiScan(){
         data.results.forEach(function(r){
             var score=r.security_score||"?";
             var rows=r.open_ports.map(function(p){
-                return "<tr><td><strong style='color:var(--neon)'>"+p.port+"</strong></td><td>"+(p.service||"?")+"</td><td>"+(p.version||p.banner||"-")+"</td></tr>";
+                return "<tr><td><strong style='color:var(--neon)'>"+p.port+"</strong></td><td>"+esc(p.service||"?")+"</td><td>"+esc(p.version||p.banner||"-")+"</td></tr>";
             }).join("");
-            wrap.innerHTML+="<div class='card'><div class='card-header'><div class='card-title'>"+r.target+"</div><span class='score-badge score-"+score+"' style='width:32px;height:32px;font-size:14px'>"+score+"</span></div>"+(r.success?"<div class='table-wrap'><table><thead><tr><th>PORT</th><th>SERVIS</th><th>VERSIYON</th></tr></thead><tbody>"+(rows||"<tr><td colspan=3 style='text-align:center;padding:20px;color:var(--dim)'>Acik port bulunamadi</td></tr>")+"</tbody></table></div>":"<div style='color:#ff3060;padding:10px'>Gecersiz IP</div>")+"</div>";
+            wrap.innerHTML+="<div class='card'><div class='card-header'><div class='card-title'>"+esc(r.target)+"</div><span class='score-badge score-"+score+"' style='width:32px;height:32px;font-size:14px'>"+score+"</span></div>"+(r.success?"<div class='table-wrap'><table><thead><tr><th>PORT</th><th>SERVIS</th><th>VERSIYON</th></tr></thead><tbody>"+(rows||"<tr><td colspan=3 style='text-align:center;padding:20px;color:var(--dim)'>Acik port bulunamadi</td></tr>")+"</tbody></table></div>":"<div style='color:#ff3060;padding:10px'>Gecersiz IP</div>")+"</div>";
         });
     })
     .catch(function(e){alert("Hata: "+e.message);})
