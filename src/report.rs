@@ -5,11 +5,12 @@
 use crate::scanner::PortResult;
 
 /// Acik portlara gore guvenlik puani hesaplar ve harf notu dondurur.
-pub fn security_score(open_ports: &[PortResult]) -> String {
+/// Kapali ve filtreli portlar puani etkilemez.
+pub fn security_score(ports: &[PortResult]) -> String {
     let riskli: Vec<u16> = vec![21, 23, 445, 3389, 6379];
     let mut puan: i32 = 100;
-    puan -= (open_ports.len() as i32) * 5;
-    for port in open_ports {
+    for port in ports.iter().filter(|p| p.open) {
+        puan -= 5;
         if riskli.contains(&port.port) {
             puan -= 15;
         }
@@ -94,6 +95,23 @@ mod tests {
         let ports = vec![make_port(21), make_port(23)];
         let score = security_score(&ports);
         assert!(score == "C" || score == "D" || score == "E" || score == "F");
+    }
+
+    #[test]
+    fn test_security_score_kapali_portlari_saymaz() {
+        let mut ports: Vec<PortResult> = (1000..1100).map(make_port).collect();
+        for port in &mut ports {
+            port.open = false;
+            port.status = "closed".to_string();
+        }
+        assert_eq!(security_score(&ports), "A");
+    }
+
+    #[test]
+    fn test_security_score_readme_ornegi() {
+        // 100 - 5 (port 21) - 5 (port 22) - 15 (21 riskli) = 75
+        let ports = vec![make_port(21), make_port(22)];
+        assert_eq!(security_score(&ports), "B");
     }
 
     #[test]
