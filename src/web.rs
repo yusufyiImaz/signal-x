@@ -149,6 +149,8 @@ async fn handle_health() -> &'static str {
 }
 
 /// Web sunucusunu baslatir.
+/// Varsayilan olarak yalnizca bu bilgisayardan erisilir (127.0.0.1).
+/// Docker icinde SIGNALX_HOST=0.0.0.0 ile dis baglantiya acilir.
 pub async fn start() {
     println!("{}", "Signal-X v1.0.0 Baslatiliyor...".bright_cyan());
     let app = Router::new()
@@ -157,7 +159,11 @@ pub async fn start() {
         .route("/api/network", post(handle_network_scan))
         .route("/api/health", get(handle_health))
         .fallback_service(ServeDir::new("static"));
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+    let host = std::env::var("SIGNALX_HOST")
+        .ok()
+        .and_then(|h| h.parse::<IpAddr>().ok())
+        .unwrap_or(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
+    let addr = SocketAddr::new(host, 3000);
     println!("Panel: {}", format!("http://{}", addr).bright_green());
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();

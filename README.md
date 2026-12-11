@@ -132,7 +132,7 @@ Tarayıcıda aç: <http://127.0.0.1:3000>
 
 ```bash
 docker build -t signal-x .
-docker run -p 3000:3000 signal-x
+docker run -p 127.0.0.1:3000:3000 signal-x
 ```
 
 ---
