@@ -5,7 +5,7 @@
 
 use serde::Serialize;
 use std::net::{IpAddr, SocketAddr};
-use tokio::io::AsyncReadExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::{timeout, Duration};
 
@@ -152,21 +152,52 @@ pub fn parse_version(banner: &str, port: u16) -> String {
     String::new()
 }
 
+/// Metindeki yazdirilamayan karakterleri atar ve uzunlugu sinirlar.
+fn clean_banner(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_ascii() && !c.is_ascii_control())
+        .take(120)
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+/// HTTP yanitinin durum satirini ve varsa Server basligini tek satirda birlestirir.
+fn http_banner(response: &str) -> String {
+    let status = response.lines().next().unwrap_or("").trim();
+    let server = response
+        .lines()
+        .skip(1)
+        .filter_map(|line| line.split_once(':'))
+        .find(|(name, _)| name.trim().eq_ignore_ascii_case("server"))
+        .map(|(_, value)| value.trim());
+    match server {
+        Some(value) => clean_banner(&format!("{} Server: {}", status, value)),
+        None => clean_banner(status),
+    }
+}
+
 /// Acik bir porttan banner bilgisi okur.
-async fn grab_banner(mut stream: TcpStream) -> String {
-    let mut buf = vec![0u8; 256];
+/// HTTP sunuculari istek gelmeden yanit vermedigi icin once HEAD istegi gonderir.
+async fn grab_banner(mut stream: TcpStream, ip: IpAddr, port: u16) -> String {
+    let is_http = matches!(port, 80 | 8080);
+    if is_http {
+        let host = SocketAddr::new(ip, port);
+        let request = format!("HEAD / HTTP/1.0\r\nHost: {}\r\n\r\n", host);
+        if stream.write_all(request.as_bytes()).await.is_err() {
+            return String::new();
+        }
+    }
+    let mut buf = vec![0u8; 1024];
     match timeout(Duration::from_millis(300), stream.read(&mut buf)).await {
-        Ok(Ok(n)) if n > 0 => String::from_utf8_lossy(&buf[..n])
-            .trim()
-            .lines()
-            .next()
-            .unwrap_or("")
-            .chars()
-            .filter(|c| c.is_ascii() && !c.is_ascii_control())
-            .take(80)
-            .collect::<String>()
-            .trim()
-            .to_string(),
+        Ok(Ok(n)) if n > 0 => {
+            let text = String::from_utf8_lossy(&buf[..n]);
+            if is_http {
+                http_banner(&text)
+            } else {
+                clean_banner(text.trim().lines().next().unwrap_or(""))
+            }
+        }
         _ => String::new(),
     }
 }
@@ -186,7 +217,7 @@ pub async fn scan_port(ip: IpAddr, port: u16, timeout_ms: u64) -> PortResult {
     match result {
         Ok(Ok(stream)) => {
             let service = get_service_name(port);
-            let banner = grab_banner(stream).await;
+            let banner = grab_banner(stream, ip, port).await;
             let version = parse_version(&banner, port);
             PortResult {
                 port,
@@ -288,6 +319,20 @@ mod tests {
     #[test]
     fn test_parse_version_redis() {
         assert_eq!(parse_version("+PONG", 6379), "Redis");
+    }
+
+    #[test]
+    fn test_http_banner_server_basligi() {
+        let response = "HTTP/1.1 200 OK\r\nDate: x\r\nserver: nginx/1.18.0\r\n\r\n";
+        let banner = http_banner(response);
+        assert_eq!(banner, "HTTP/1.1 200 OK Server: nginx/1.18.0");
+        assert_eq!(parse_version(&banner, 80), "nginx 1.18.0");
+    }
+
+    #[test]
+    fn test_http_banner_server_basligi_yoksa() {
+        let banner = http_banner("HTTP/1.1 404 Not Found\r\n\r\n");
+        assert_eq!(banner, "HTTP/1.1 404 Not Found");
     }
 
     #[test]
