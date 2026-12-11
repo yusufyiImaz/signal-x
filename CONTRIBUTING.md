@@ -1,8 +1,8 @@
-﻿# Katki Rehberi
+# Katki Rehberi
 
 ## Gelistirme Ortami
 ```bash
-git clone https://github.com/yusufiyilmaz/signal-x.git
+git clone https://github.com/yusufyiImaz/signal-x.git
 cd signal-x
 cargo build
 cargo test

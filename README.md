@@ -1,13 +1,13 @@
 # Signal-X — Port Scanner
 
 [![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![CLI](https://img.shields.io/badge/Tool-CLI-blue)](https://github.com/yusufiyilmaz/signal-x)
-[![Web](https://img.shields.io/badge/Web-GUI-green)](https://github.com/yusufiyilmaz/signal-x)
-[![Security](https://img.shields.io/badge/Security-Scanner-red)](https://github.com/yusufiyilmaz/signal-x)
-[![Status](https://img.shields.io/badge/Status-Stable-brightgreen)](https://github.com/yusufiyilmaz/signal-x)
-[![CI](https://github.com/yusufiyilmaz/signal-x/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufiyilmaz/signal-x/actions)
-[![Docker](https://img.shields.io/badge/Docker-Supported-2496ED?logo=docker&logoColor=white)](https://github.com/yusufiyilmaz/signal-x)
-[![Build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/yusufiyilmaz/signal-x)
+[![CLI](https://img.shields.io/badge/Tool-CLI-blue)](https://github.com/yusufyiImaz/signal-x)
+[![Web](https://img.shields.io/badge/Web-GUI-green)](https://github.com/yusufyiImaz/signal-x)
+[![Security](https://img.shields.io/badge/Security-Scanner-red)](https://github.com/yusufyiImaz/signal-x)
+[![Status](https://img.shields.io/badge/Status-Stable-brightgreen)](https://github.com/yusufyiImaz/signal-x)
+[![CI](https://github.com/yusufyiImaz/signal-x/actions/workflows/ci.yml/badge.svg)](https://github.com/yusufyiImaz/signal-x/actions)
+[![Docker](https://img.shields.io/badge/Docker-Supported-2496ED?logo=docker&logoColor=white)](https://github.com/yusufyiImaz/signal-x)
+[![Build](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/yusufyiImaz/signal-x)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Rust ile yazılmış, TCP port tarama, banner grabbing, servis imzası eşleştirme, OS tespiti ve güvenlik puanlama özellikleri sunan otomatik ağ güvenlik denetim aracı.

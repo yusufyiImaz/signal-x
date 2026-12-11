@@ -1,4 +1,4 @@
-﻿# Güvenlik Politikası
+# Güvenlik Politikası
 
 ## Desteklenen Versiyonlar
 
@@ -10,7 +10,7 @@
 
 Güvenlik açığı bulursanız lütfen aşağıdaki adrese bildirin:
 
-- GitHub Issues: https://github.com/yusufiyilmaz/signal-x/issues
+- GitHub Issues: https://github.com/yusufyiImaz/signal-x/issues
 
 ## Etik Kullanım
 
