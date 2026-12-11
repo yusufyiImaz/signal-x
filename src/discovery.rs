@@ -15,6 +15,25 @@ pub struct Device {
     pub alive: bool,
 }
 
+/// Isletim sistemine uygun ping parametrelerini dondurur.
+/// Windows: `-n`/`-w` (ms), Linux: `-c`/`-W` (saniye), macOS: `-c`/`-W` (ms).
+pub fn ping_args(ip: IpAddr, timeout_ms: u32) -> Vec<String> {
+    let (count_flag, wait_flag, wait) = if cfg!(target_os = "windows") {
+        ("-n", "-w", timeout_ms)
+    } else if cfg!(target_os = "macos") {
+        ("-c", "-W", timeout_ms)
+    } else {
+        ("-c", "-W", timeout_ms.div_ceil(1000))
+    };
+    vec![
+        count_flag.to_string(),
+        "1".to_string(),
+        wait_flag.to_string(),
+        wait.to_string(),
+        ip.to_string(),
+    ]
+}
+
 /// Verilen IP adresine ping atar, cihazin aktif olup olmadigini dondurur.
 ///
 /// # Parametreler
@@ -23,10 +42,7 @@ pub struct Device {
 /// # Donus Degeri
 /// Cihaz aktifse `true`, degilse `false`
 pub async fn ping(ip: IpAddr) -> bool {
-    let output = Command::new("ping")
-        .args(["-n", "1", "-w", "500", &ip.to_string()])
-        .output()
-        .await;
+    let output = Command::new("ping").args(ping_args(ip, 500)).output().await;
     match output {
         Ok(out) => out.status.success(),
         Err(_) => false,
@@ -67,4 +83,22 @@ pub async fn scan_network(base_ip: &str, start: u8, end: u8) -> Vec<Device> {
         }
     }
     devices
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_ping_args_isletim_sistemine_uygun() {
+        let ip: IpAddr = "127.0.0.1".parse().unwrap();
+        let args = ping_args(ip, 500);
+        let beklenen = if cfg!(target_os = "windows") {
+            "-n"
+        } else {
+            "-c"
+        };
+        assert_eq!(args[0], beklenen);
+        assert_eq!(args[4], "127.0.0.1");
+    }
 }

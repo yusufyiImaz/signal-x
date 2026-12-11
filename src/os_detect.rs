@@ -2,8 +2,9 @@
 //! Ping ciktisindaki TTL degerini analiz ederek hedef cihazin
 //! isletim sistemini tahmin eder.
 
+use crate::discovery::ping_args;
 use std::net::IpAddr;
-use std::process::Command;
+use tokio::process::Command;
 
 /// Hedef IP adresine ping atar ve TTL analizine gore OS tahmin eder.
 ///
@@ -14,8 +15,9 @@ use std::process::Command;
 /// Tahmin edilen OS adi: "Windows", "Linux / macOS", "Router/Switch" veya "Tespit edilemedi"
 pub async fn guess_os(ip: IpAddr) -> String {
     let output = Command::new("ping")
-        .args(["-n", "1", "-w", "1000", &ip.to_string()])
-        .output();
+        .args(ping_args(ip, 1000))
+        .output()
+        .await;
     match output {
         Ok(out) => {
             let text = String::from_utf8_lossy(&out.stdout).to_string();
